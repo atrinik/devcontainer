@@ -40,16 +40,9 @@ updates:
     assignees:
       - zoeyrose
   - package-ecosystem: docker
-    directory: /linux
-    patterns: ["*"]
-    multi-ecosystem-group: monthly
-    # semver-major-days is not supported for docker.
-    cooldown:
-      default-days: 7
-    assignees:
-      - zoeyrose
-  - package-ecosystem: docker
-    directory: /windows
+    directories:
+      - /linux
+      - /windows
     patterns: ["*"]
     multi-ecosystem-group: monthly
     # semver-major-days is not supported for docker.
