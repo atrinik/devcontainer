@@ -339,8 +339,11 @@ reviewed version, checksum, source, license, and attestation changes; do not run
 
 The Linux image includes the pinned replacement toolchains recorded in
 [`toolchains.json`](toolchains.json): Go, Rust/rustup, Protobuf/protoc, Buf,
-Node.js, pnpm, Syft, and Trivy. It also includes Clang 23.1.3 with compiler-rt,
-LLD, LLVM, clangd, clang-tidy, actionlint, the GitHub CLI, the OpenSSH client, and
+Node.js, pnpm, Syft, and Trivy. pnpm is installed globally with npm. Node.js 26
+no longer bundles Corepack, so the image has no `corepack` command; a project
+that needs it installs Corepack itself. The image also includes Clang 23.1.3
+with compiler-rt, LLD, LLVM, clangd, clang-tidy, actionlint, the GitHub CLI, the
+OpenSSH client, and
 the standalone Dev Containers CLI. Standard `zip`/`unzip` archive tooling is
 present for deterministic cross-platform release assembly. SDL3, SDL3_image,
 SDL3_ttf, Vulkan diagnostics, and a pinned source build of SDL3_mixer support
