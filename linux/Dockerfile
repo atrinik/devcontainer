@@ -293,7 +293,7 @@ ENV CARGO_HOME=/opt/cargo \
 # This image is intentionally amd64-only until publishing gains a reviewed
 # multi-architecture contract. Node.js archives carry their build host's UID
 # (1000 through 26.14.0, 1001 in 26.15.0), so give /opt/node to the ubuntu
-# user explicitly: it keeps running `npm install --global` without sudo.
+# user explicitly: it keeps installing new global npm packages without sudo.
 RUN curl --fail --location --silent --show-error \
         "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" \
         --output /tmp/go.tar.gz \
