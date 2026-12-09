@@ -190,6 +190,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
         iproute2 \
         jq \
         libasound2-plugins \
+        libatomic1 \
         libcurl4-openssl-dev \
         libdrm2=2.4.131-1 \
         libgd-dev \
@@ -268,8 +269,8 @@ RUN /tmp/build-classic-curl.sh /tmp/classic-curl-toolchain.json /usr/local 2 \
 
 ARG GO_VERSION=1.26.5
 ARG GO_SHA256=5c2c3b16caefa1d968a94c1daca04a7ca301a496d9b086e17ad77bb81393f053
-ARG NODE_VERSION=24.18.1
-ARG NODE_SHA256=d6c664df3f3f61458e8c277585571328522d705166723a7c7823a9253a4d15a0
+ARG NODE_VERSION=26.15.0
+ARG NODE_SHA256=8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6
 ARG PNPM_VERSION=11.20.0
 ARG PROTOC_VERSION=35.0
 ARG PROTOC_SHA256=a45cda0989c17dd950db55f6fbe1e5814c50fda08e87aa422980ac1f89dddbbc
@@ -290,7 +291,9 @@ ENV CARGO_HOME=/opt/cargo \
 
 # Replacement-stack tools use immutable, checksum-pinned upstream archives.
 # This image is intentionally amd64-only until publishing gains a reviewed
-# multi-architecture contract.
+# multi-architecture contract. Node.js archives carry their build host's UID
+# (1000 through 26.14.0, 1001 in 26.15.0), so give /opt/node to the ubuntu
+# user explicitly: it keeps installing new global npm packages without sudo.
 RUN curl --fail --location --silent --show-error \
         "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" \
         --output /tmp/go.tar.gz \
@@ -302,6 +305,7 @@ RUN curl --fail --location --silent --show-error \
     && echo "${NODE_SHA256}  /tmp/node.tar.xz" | sha256sum -c - \
     && mkdir -p /opt/node \
     && tar -xJf /tmp/node.tar.xz -C /opt/node --strip-components=1 \
+    && chown -R ubuntu:ubuntu /opt/node \
     && curl --fail --location --silent --show-error \
         "https://github.com/protocolbuffers/protobuf/releases/download/v${PROTOC_VERSION}/protoc-${PROTOC_VERSION}-linux-x86_64.zip" \
         --output /tmp/protoc.zip \
@@ -468,6 +472,7 @@ RUN chmod 0755 /usr/local/bin/atrinik-git-lfs-smoke \
     && test "$(go env GOVERSION)" = "go${GO_VERSION}" \
     && test "$(rustc --version | cut -d' ' -f2)" = "${RUST_VERSION}" \
     && test "$(node --version)" = "v${NODE_VERSION}" \
+    && runuser -u "${USERNAME}" -- test -w /opt/node/lib/node_modules \
     && test "$(pnpm --version)" = "${PNPM_VERSION}" \
     && test "$(protoc --version)" = "libprotoc ${PROTOC_VERSION}" \
     && test "$(buf --version)" = "${BUF_VERSION}" \
