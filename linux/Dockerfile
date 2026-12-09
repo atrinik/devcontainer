@@ -291,7 +291,9 @@ ENV CARGO_HOME=/opt/cargo \
 
 # Replacement-stack tools use immutable, checksum-pinned upstream archives.
 # This image is intentionally amd64-only until publishing gains a reviewed
-# multi-architecture contract.
+# multi-architecture contract. Node.js archives carry their build host's UID
+# (1000 through 26.14.0, 1001 in 26.15.0), so give /opt/node to the ubuntu
+# user explicitly: it keeps running `npm install --global` without sudo.
 RUN curl --fail --location --silent --show-error \
         "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" \
         --output /tmp/go.tar.gz \
@@ -303,6 +305,7 @@ RUN curl --fail --location --silent --show-error \
     && echo "${NODE_SHA256}  /tmp/node.tar.xz" | sha256sum -c - \
     && mkdir -p /opt/node \
     && tar -xJf /tmp/node.tar.xz -C /opt/node --strip-components=1 \
+    && chown -R ubuntu:ubuntu /opt/node \
     && curl --fail --location --silent --show-error \
         "https://github.com/protocolbuffers/protobuf/releases/download/v${PROTOC_VERSION}/protoc-${PROTOC_VERSION}-linux-x86_64.zip" \
         --output /tmp/protoc.zip \
@@ -469,6 +472,7 @@ RUN chmod 0755 /usr/local/bin/atrinik-git-lfs-smoke \
     && test "$(go env GOVERSION)" = "go${GO_VERSION}" \
     && test "$(rustc --version | cut -d' ' -f2)" = "${RUST_VERSION}" \
     && test "$(node --version)" = "v${NODE_VERSION}" \
+    && runuser -u "${USERNAME}" -- test -w /opt/node/lib/node_modules \
     && test "$(pnpm --version)" = "${PNPM_VERSION}" \
     && test "$(protoc --version)" = "libprotoc ${PROTOC_VERSION}" \
     && test "$(buf --version)" = "${BUF_VERSION}" \
