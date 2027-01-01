@@ -3,7 +3,7 @@
 
 # One Debian 12-built LLVM cohort serves Ubuntu and portable consumers. The
 # bootstrap is build-only; every owned dependency uses the resulting Clang.
-FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e AS llvm-toolchain
+FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c AS llvm-toolchain
 ARG TARGETARCH
 ARG LLVM_BUILD_JOBS=2
 ENV DEBIAN_FRONTEND=noninteractive
@@ -37,7 +37,7 @@ RUN python3 /tmp/install_llvm_toolchain.py --manifest /tmp/llvm-toolchain.json \
 # The public Linux and Classic images share one checksum-pinned Mesa Dozen
 # build. Only the resulting ICD and driver are copied into either runtime
 # image; the source and build toolchain remain in this disposable stage.
-FROM ubuntu:26.04@sha256:678c6550cc43645e08669028bc177f50be4e7c5b8cca677067b1914d4afc7a03 AS mesa-dozen
+FROM ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd AS mesa-dozen
 
 COPY --from=llvm-toolchain /opt/llvm-23.1.3 /opt/llvm-23.1.3
 ENV PATH=/opt/llvm-23.1.3/bin:${PATH} \
@@ -117,7 +117,7 @@ RUN python3 /tmp/install_classic_vulkan_toolchain.py \
         /tmp/classic-vulkan-toolchain.json \
         /tmp/install_classic_vulkan_toolchain.py
 
-FROM ubuntu:26.04@sha256:678c6550cc43645e08669028bc177f50be4e7c5b8cca677067b1914d4afc7a03 AS toolchain
+FROM ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd AS toolchain
 
 COPY --from=llvm-toolchain /opt/llvm-23.1.3 /opt/llvm-23.1.3
 ENV PATH=/opt/llvm-23.1.3/bin:${PATH} \
@@ -587,7 +587,7 @@ RUN actionlint \
 # and resolves packages from a fixed Ubuntu archive snapshot. Its exact CA and
 # TLS runtime packages are bootstrapped first because the minimal base cannot
 # validate the HTTPS snapshot service.
-FROM ubuntu:26.04@sha256:678c6550cc43645e08669028bc177f50be4e7c5b8cca677067b1914d4afc7a03 AS classic-ci
+FROM ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd AS classic-ci
 
 COPY --from=llvm-toolchain /opt/llvm-23.1.3 /opt/llvm-23.1.3
 ENV PATH=/opt/llvm-23.1.3/bin:${PATH} \
